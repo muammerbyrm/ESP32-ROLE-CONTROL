@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  unit-tests:
+    name: Host Unit Tests (C++17)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile and run RelayController unit tests
+        run: |
+          g++ -std=c++17 -Wall -Wextra -Werror -Iinclude \
+            src/relay_controller.cpp test/test_relay_controller.cpp \
+            -o test_relay_controller
+          ./test_relay_controller
+
+  firmware-build:
+    name: ESP32 Firmware Build (PlatformIO)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Cache PlatformIO
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/pip
+            ~/.platformio/.cache
+          key: ${{ runner.os }}-pio-${{ hashFiles('platformio.ini') }}
+      - name: Install PlatformIO
+        run: pip install --upgrade platformio
+      - name: Build ESP32 firmware
+        run: pio run -e esp32dev
