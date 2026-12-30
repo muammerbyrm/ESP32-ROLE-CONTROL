@@ -1,0 +1,12 @@
+# PlatformIO
+.pio/
+.vscode/
+
+# Local credentials (copy from include/secrets.example.h)
+include/secrets.h
+
+# Host test builds
+build/
+*.exe
+*.out
+*.o
